@@ -243,12 +243,23 @@ function getStoreDocument() {
   return game.journal?.contents?.find(j=>j.getFlag(MODULE_ID,STORE_FLAG)===true) || null;
 }
 function getCurrentPool() {
-  const pool=getStoreDocument()?.getFlag(MODULE_ID,'pool');
-  return isPool(pool)?pool:null;
+  const store = getStoreDocument();
+  if (!store) return null;
+  const value = store.getFlag(MODULE_ID,'pool');
+  // A confirmed reset writes {} to the flag; only that empty object is safe to start anew.
+  if (value == null || (typeof value === 'object' && !Array.isArray(value) && !Object.keys(value).length)) return null;
+  if (!isPool(value)) throw new Error('Stored treasure budget is invalid. Restore the private Budget Journal from backup before generating more treasure.');
+  return value;
 }
 async function savePool(pool) {
+  if (!isPool(pool)) throw new Error('Refusing to save an invalid treasure budget.');
   const journal=getStoreDocument();
-  if(journal) return journal.setFlag(MODULE_ID,'pool',pool);
+  if (journal) {
+    if ((journal.ownership?.default ?? 0) !== 0) {
+      throw new Error('Treasure Budget Journal is shared with players. Set its default ownership to None before generating treasure.');
+    }
+    return journal.setFlag(MODULE_ID,'pool',pool);
+  }
   return JournalEntry.create({
     name:'Black Flag Treasure Budget (GM Only)', ownership:{default:0},
     flags:{[MODULE_ID]:{[STORE_FLAG]:true,pool}},
@@ -276,7 +287,13 @@ async function openGenerator() {
   if (!game.packs.get(TABLE_PACK)) return ui.notifications.error('Official GMG Tables not accessible in this world.');
   const activeGM=game.users?.activeGM;
   if (activeGM && activeGM.id!==game.user.id) return ui.notifications.warn('The active GM controls the shared treasure budget.');
-  const pool=getCurrentPool();
+  let pool;
+  try { pool = getCurrentPool(); }
+  catch (error) {
+    console.error(`${MODULE_ID} | Stored budget validation failed`, error);
+    ui.notifications.error(error.message);
+    return;
+  }
   const range=pool?.range || '3-5';
   const party=pool?.party || 4;
   const choices=pool?.choices || 'random';
