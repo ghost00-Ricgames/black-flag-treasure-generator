@@ -1,10 +1,12 @@
 # Black Flag Treasure Generator
 
-**Foundry VTT v14** (including v14.370 target) • **Black Flag Roleplaying 3.x** • v0.2.1
+**Foundry VTT v14.371** • **Black Flag Roleplaying 3.x** • v0.2.2
 
 GM-facing treasure generator that rolls against the **official Tales of the Valiant Game Master's Guide RollTables** already installed in your world. The generator is a companion module; it does not distribute the GMG's tables, magic item documents, artwork, or other licensed compendium data.
 
-## Compatibility: Foundry 14.371 (v0.2.1)
+## Compatibility: Foundry 14.371 (v0.2.2)
+
+v0.2.2 corrects the missing `compatibility.verified` metadata that made Foundry Setup label the module **Compatibility Unknown**. The verified field is set to `14.371`; the unnecessary core maximum is removed. No gameplay code or world data changes from v0.2.1.
 
 The November 26, 2026 Foundry 14.371 security release restricts document creation with duplicate IDs, Setting key reassignment, and player-authored script Macros. None are used by the generator. This release also adds:
 
