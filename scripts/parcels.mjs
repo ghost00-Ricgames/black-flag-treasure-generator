@@ -72,12 +72,22 @@ export function planPool(bundle, params, random=Math.random) {
   };
 }
 
+/** Validate persistent world data before any award can consume it. */
 export function isPool(value) {
-  return Boolean(value && value.schema===POOL_SCHEMA &&
-    Array.isArray(value.parcels) && value.parcels.length===ENCOUNTER_SHARES &&
-    Number.isSafeInteger(value.cursor) && value.cursor>=0 &&
-    value.cursor<=ENCOUNTER_SHARES && value.original &&
-    typeof value.range==='string' && Number.isSafeInteger(value.party));
+  if (!value || value.schema !== POOL_SCHEMA ||
+      value.totalShares !== ENCOUNTER_SHARES ||
+      !Array.isArray(value.parcels) || value.parcels.length !== ENCOUNTER_SHARES ||
+      !Number.isSafeInteger(value.cursor) || value.cursor < 0 || value.cursor > ENCOUNTER_SHARES ||
+      typeof value.range !== 'string' ||
+      !Number.isSafeInteger(value.party) || value.party < 1 || value.party > 12 ||
+      !['random','first','second'].includes(value.choices)) return false;
+  const coinsAreValid = (coins) => coins &&
+    CURRENCIES.every(key => Number.isSafeInteger(coins[key]) && coins[key] >= 0);
+  const rewardsAreValid = (rewards) => Array.isArray(rewards) &&
+    rewards.every(r => r && typeof r.name === 'string' && typeof r.section === 'string');
+  if (!value.original || !coinsAreValid(value.original.coins) ||
+      !rewardsAreValid(value.original.rewards)) return false;
+  return value.parcels.every(p => p && coinsAreValid(p.coins) && rewardsAreValid(p.rewards));
 }
 export function progress(pool) {
   return {used:pool.cursor,remaining:pool.totalShares-pool.cursor,total:pool.totalShares};
