@@ -1,12 +1,22 @@
 # Black Flag Treasure Generator
 
-**Foundry VTT v14** (including v14.370 target) • **Black Flag Roleplaying 3.x** • v0.2.0
+**Foundry VTT v14** (including v14.370 target) • **Black Flag Roleplaying 3.x** • v0.2.1
 
 GM-facing treasure generator that rolls against the **official Tales of the Valiant Game Master's Guide RollTables** already installed in your world. The generator is a companion module; it does not distribute the GMG's tables, magic item documents, artwork, or other licensed compendium data.
 
+## Compatibility: Foundry 14.371 (v0.2.1)
+
+The November 26, 2026 Foundry 14.371 security release restricts document creation with duplicate IDs, Setting key reassignment, and player-authored script Macros. None are used by the generator. This release also adds:
+
+- Strict validation of existing private treasure budget Journal data; malformed budgets block new generation instead of silently re-rolling the full bundle.
+- Protection against storing unrevealed treasure in a player-readable budget Journal.
+- An automated 14.371 mock test confirming valid pre-existing v0.2.0 budget data remains usable.
+
+**No Foundry world data is migrated or modified by installing an update.** Back up your world before updating. This is an API/code-level audit and mocked test, not a live v14.371 world integration test.
+
 ## Install
 
-The manifest URL will work **after the first GitHub Release** is published:
+Install and update through the published GitHub Releases manifest:
 
 https://github.com/ghost00-Ricgames/black-flag-treasure-generator/releases/latest/download/module.json
 
@@ -49,6 +59,7 @@ node --check scripts/bundles.mjs
 node --check scripts/parcels.mjs
 node tests/smoke.mjs
 node tests/full-generator-mock.mjs
+node tests/compatibility-14.371.mjs
 ```
 
 These tests mock Foundry v14 interfaces and verify conservation across level ranges, but they do not replace a live-world integration test.
