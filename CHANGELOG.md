@@ -1,5 +1,13 @@
 # Changelog
 
+## v0.2.2 — Fix red Compatibility Unknown label
+
+- Add `compatibility.verified: "14.371"` to the module manifest.
+- Remove unnecessary `compatibility.maximum` restriction, per Foundry package-management guidance.
+- Add a release-time manifest metadata assertion to guard future releases.
+- No change to gameplay logic or persisted treasure budgets.
+
+
 ## v0.2.1 — Foundry 14.371 compatibility and resilience
 
 - Audited Foundry 14.371 Stable 13 security-related breaking changes; this module does not use the affected APIs.
