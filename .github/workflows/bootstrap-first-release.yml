@@ -1,21 +1,21 @@
-name: Bootstrap First Treasure Generator Release
+name: Publish Treasure Generator Version
 
 on:
   push:
     branches: [main]
     paths:
-      - ".github/workflows/bootstrap-first-release.yml"
+      - "module.json"
   workflow_dispatch:
 
 permissions:
   contents: write
 
 concurrency:
-  group: black-flag-treasure-generator-initial-release
+  group: black-flag-treasure-generator-release
   cancel-in-progress: false
 
 jobs:
-  first-release:
+  publish:
     if: github.repository == 'ghost00-Ricgames/black-flag-treasure-generator'
     runs-on: ubuntu-latest
     steps:
@@ -38,16 +38,21 @@ jobs:
             echo "exists=false" >> "$GITHUB_OUTPUT"
           fi
 
-      - name: Validate source and run tests
+      - name: Validate source and test
         if: steps.release.outputs.exists == 'false'
         shell: bash
         run: |
           set -euo pipefail
+          VERSION="$(jq -r '.version' module.json)"
+          jq -e --arg ver "$VERSION" \
+            '.id == "black-flag-treasure-generator" and (.download | endswith("/v"+$ver+"/black-flag-treasure-generator.zip"))' \
+            module.json >/dev/null
           node --check scripts/bundles.mjs
           node --check scripts/parcels.mjs
           node --check scripts/main.mjs
           node tests/smoke.mjs
           node tests/full-generator-mock.mjs
+          node tests/compatibility-14.371.mjs
 
       - name: Assemble Foundry installer and manifest
         if: steps.release.outputs.exists == 'false'
@@ -60,8 +65,7 @@ jobs:
           cp module.json dist/module.json
           (cd dist/module && zip -qr ../black-flag-treasure-generator.zip module.json scripts styles)
           unzip -p dist/black-flag-treasure-generator.zip module.json |
-            jq -e '.id == "black-flag-treasure-generator" and .version == "0.2.0"' >/dev/null
-          jq -e '.download | endswith("/v0.2.0/black-flag-treasure-generator.zip")' dist/module.json >/dev/null
+            jq -e '.id == "black-flag-treasure-generator"' >/dev/null
 
       - name: Publish release with Foundry manifest and ZIP
         if: steps.release.outputs.exists == 'false'
@@ -70,9 +74,10 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          VERSION="$(jq -r '.version' module.json)"
           gh release create "${{ steps.release.outputs.tag }}" \
             dist/module.json \
             dist/black-flag-treasure-generator.zip \
             --target main \
-            --title "Black Flag Treasure Generator v0.2.0" \
-            --notes "First GitHub-hosted release. Foundry VTT v14 / Black Flag 3.x companion for the official Tales of the Valiant Game Master's Guide. Includes Encounter, Adventure, and Full Bundle treasure modes with persistent private budget allocation. Existing world budgets remain stored locally in Foundry; back up your world before replacing a manual install."
+            --title "Black Flag Treasure Generator v$VERSION" \
+            --notes "Foundry v14.371 compatibility audit: no direct core API breaking changes. Hardens persisted GM-only budget Journals against invalid data and accidental player sharing. Preserves valid v0.2.0 budgets. Code-level and mocked integration tests passed; live Foundry testing still recommended."
