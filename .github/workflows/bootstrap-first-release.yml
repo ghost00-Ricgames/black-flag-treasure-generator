@@ -47,6 +47,8 @@ jobs:
           jq -e --arg ver "$VERSION" \
             '.id == "black-flag-treasure-generator" and (.download | endswith("/v"+$ver+"/black-flag-treasure-generator.zip"))' \
             module.json >/dev/null
+          # Compatibility metadata controls Foundry's setup-screen badge.
+          jq -e '.compatibility.minimum == "14" and .compatibility.verified == "14.371" and (.compatibility | has("maximum") | not)' module.json >/dev/null
           node --check scripts/bundles.mjs
           node --check scripts/parcels.mjs
           node --check scripts/main.mjs
@@ -80,4 +82,4 @@ jobs:
             dist/black-flag-treasure-generator.zip \
             --target main \
             --title "Black Flag Treasure Generator v$VERSION" \
-            --notes "Foundry v14.371 compatibility audit: no direct core API breaking changes. Hardens persisted GM-only budget Journals against invalid data and accidental player sharing. Preserves valid v0.2.0 budgets. Code-level and mocked integration tests passed; live Foundry testing still recommended."
+            --notes "Foundry v14.371: corrected missing compatibility.verified metadata so Setup can display compatibility instead of Unknown; removed unnecessary maximum restriction. The v0.2.1 budget safeguards and generator functionality are unchanged. Code-level and mocked tests passed; live-world testing remains recommended."
